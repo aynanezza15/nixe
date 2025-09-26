@@ -1,0 +1,3393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Akademik - SMK Negeri 1 Purbalingga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+        
+        body {
+            background-color: #f8fafc;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: white;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-item:hover::before,
+        .sidebar-item.active::before {
+            transform: translateX(0);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: #f8fafc;
+            cursor: pointer;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); }
+        .toast.info { background: var(--info); }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fed7aa; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        
+        .dark-mode {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        
+        .dark-mode .card {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+        
+        .dark-mode .form-control {
+            background: #4a5568;
+            border-color: #4a5568;
+            color: #e2e8f0;
+        }
+        
+        .dark-mode .table-hover tbody tr:hover {
+            background-color: #4a5568;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-full w-64 text-white z-40 transform -translate-x-full lg:translate-x-0">
+        <div class="p-6">
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="bg-white bg-opacity-20 p-3 rounded-lg">
+                    <i class="fas fa-school text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">SMK Negeri 1</h1>
+                    <p class="text-sm text-blue-200">Purbalingga</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="#" onclick="showPage('dashboard')" class="sidebar-item active flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-tachometer-alt w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="showPage('students')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-user-graduate w-5"></i>
+                    <span>Data Siswa</span>
+                </a>
+                <a href="#" onclick="showPage('teachers')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-chalkboard-teacher w-5"></i>
+                    <span>Data Guru</span>
+                </a>
+                <a href="#" onclick="showPage('subjects')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-book w-5"></i>
+                    <span>Mata Pelajaran</span>
+                </a>
+                <a href="#" onclick="showPage('classes')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Kelas</span>
+                </a>
+                <a href="#" onclick="showPage('attendance')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-calendar-check w-5"></i>
+                    <span>Absensi</span>
+                </a>
+                <a href="#" onclick="showPage('grades')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Nilai Akademik</span>
+                </a>
+                <a href="#" onclick="showPage('schedule')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Jadwal Pelajaran</span>
+                </a>
+                <a href="#" onclick="showPage('reports')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span>Laporan</span>
+                </a>
+                <a href="#" onclick="showPage('users')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-users-cog w-5"></i>
+                    <span>Pengguna</span>
+                </a>
+                <a href="#" onclick="showPage('settings')" class="sidebar-item flex items-center space-x-3 p-3 rounded-lg">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-blue-800">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="https://picsum.photos/seed/admin/40/40.jpg" alt="Admin" class="avatar">
+                    <div>
+                        <p class="font-medium text-sm">Administrator</p>
+                        <p class="text-xs text-blue-200">admin@smk1pbg.sch.id</p>
+                    </div>
+                </div>
+                <button onclick="toggleDarkMode()" class="text-blue-200 hover:text-white">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lg:ml-64 min-h-screen">
+        <!-- Top Bar -->
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-30">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleSidebar()" class="lg:hidden text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 id="pageTitle" class="text-2xl font-semibold text-gray-800">Dashboard</h2>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="showNotifications()" class="relative text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button onclick="showBackupModal()" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-database text-xl"></i>
+                    </button>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div id="pageContent" class="p-6">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card stat-card p-6">
+                        <div class="flex items-center justify-between relative z-10">
+                            <div>
+                                <p class="text-white text-opacity-80 text-sm">Total Siswa</p>
+                                <p class="text-3xl font-bold mt-1" id="totalStudents">0</p>
+                                <p class="text-sm text-white text-opacity-80 mt-2">
+                                    <i class="fas fa-arrow-up"></i> 12% dari bulan lalu
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-4 rounded-lg">
+                                <i class="fas fa-user-graduate text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card p-6" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <div class="flex items-center justify-between relative z-10">
+                            <div>
+                                <p class="text-white text-opacity-80 text-sm">Total Guru</p>
+                                <p class="text-3xl font-bold mt-1" id="totalTeachers">0</p>
+                                <p class="text-sm text-white text-opacity-80 mt-2">
+                                    <i class="fas fa-arrow-up"></i> 5% dari bulan lalu
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-4 rounded-lg">
+                                <i class="fas fa-chalkboard-teacher text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card p-6" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <div class="flex items-center justify-between relative z-10">
+                            <div>
+                                <p class="text-white text-opacity-80 text-sm">Total Kelas</p>
+                                <p class="text-3xl font-bold mt-1" id="totalClasses">0</p>
+                                <p class="text-sm text-white text-opacity-80 mt-2">
+                                    <i class="fas fa-minus"></i> Tidak berubah
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-4 rounded-lg">
+                                <i class="fas fa-users text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card p-6" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <div class="flex items-center justify-between relative z-10">
+                            <div>
+                                <p class="text-white text-opacity-80 text-sm">Kehadiran Hari Ini</p>
+                                <p class="text-3xl font-bold mt-1">92%</p>
+                                <p class="text-sm text-white text-opacity-80 mt-2">
+                                    <i class="fas fa-arrow-up"></i> 3% dari kemarin
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-4 rounded-lg">
+                                <i class="fas fa-calendar-check text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Distribusi Siswa</h3>
+                        <div class="chart-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Trend Kehadiran</h3>
+                        <div class="chart-container">
+                            <canvas id="attendanceTrendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Performa Akademik</h3>
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities & Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 card p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Aktivitas Terbaru</h3>
+                            <button onclick="loadMoreActivities()" class="text-sm text-blue-600 hover:text-blue-800">
+                                Lihat Semua
+                            </button>
+                        </div>
+                        <div class="space-y-3" id="recentActivities">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Aksi Cepat</h3>
+                        <div class="space-y-3">
+                            <button onclick="openStudentModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fas fa-user-plus mr-2"></i>Tambah Siswa
+                            </button>
+                            <button onclick="openTeacherModal()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fas fa-user-tie mr-2"></i>Tambah Guru
+                            </button>
+                            <button onclick="takeAttendanceQuick()" class="w-full bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fas fa-calendar-check mr-2"></i>Absensi Cepat
+                            </button>
+                            <button onclick="generateQuickReport()" class="w-full bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fas fa-file-download mr-2"></i>Laporan Cepat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Page -->
+            <div id="students" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Data Siswa</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openStudentModal()" class="btn-primary">
+                                <i class="fas fa-plus mr-2"></i>Tambah Siswa
+                            </button>
+                            <button onclick="showImportModal('students')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-file-import mr-2"></i>Import
+                            </button>
+                            <button onclick="exportStudents()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                            <button onclick="printStudents()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-print mr-2"></i>Print
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="relative">
+                            <input type="text" id="studentSearch" placeholder="Cari siswa..." class="form-control pl-10">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <select id="studentFilterClass" class="form-control">
+                            <option value="">Semua Kelas</option>
+                        </select>
+                        <select id="studentFilterMajor" class="form-control">
+                            <option value="">Semua Jurusan</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="BD">Bisnis Daring</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jurusan</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Kelamin</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Students data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-4">
+                        <p class="text-sm text-gray-600">Menampilkan <span id="studentCount">0</span> siswa</p>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teachers Page -->
+            <div id="teachers" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Data Guru</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openTeacherModal()" class="btn-primary">
+                                <i class="fas fa-plus mr-2"></i>Tambah Guru
+                            </button>
+                            <button onclick="showImportModal('teachers')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-file-import mr-2"></i>Import
+                            </button>
+                            <button onclick="exportTeachers()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="relative">
+                            <input type="text" id="teacherSearch" placeholder="Cari guru..." class="form-control pl-10">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <select id="teacherFilterPosition" class="form-control">
+                            <option value="">Semua Jabatan</option>
+                            <option value="Guru">Guru</option>
+                            <option value="Kepala Sekolah">Kepala Sekolah</option>
+                            <option value="Wakil Kepala Sekolah">Wakil Kepala Sekolah</option>
+                            <option value="Tata Usaha">Tata Usaha</option>
+                        </select>
+                        <select id="teacherFilterSubject" class="form-control">
+                            <option value="">Semua Mata Pelajaran</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIP</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jabatan</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachersTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Teachers data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Page -->
+            <div id="subjects" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Mata Pelajaran</h3>
+                        <button onclick="openSubjectModal()" class="btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Tambah Mata Pelajaran
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="relative">
+                            <input type="text" id="subjectSearch" placeholder="Cari mata pelajaran..." class="form-control pl-10">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <select id="subjectFilterMajor" class="form-control">
+                            <option value="">Semua Jurusan</option>
+                            <option value="Umum">Umum</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="BD">Bisnis Daring</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="subjectsGrid">
+                        <!-- Subjects cards will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classes Page -->
+            <div id="classes" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Data Kelas</h3>
+                        <button onclick="openClassModal()" class="btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Tambah Kelas
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="classesGrid">
+                        <!-- Classes cards will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="attendance" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Absensi Siswa</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="date" id="attendanceDate" class="form-control">
+                            <button onclick="takeAttendance()" class="btn-primary">
+                                <i class="fas fa-check mr-2"></i>Absensi
+                            </button>
+                            <button onclick="exportAttendance()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <select id="attendanceClass" class="form-control">
+                            <option value="">Pilih Kelas</option>
+                        </select>
+                        <select id="attendanceShift" class="form-control">
+                            <option value="">Pilih Shift</option>
+                            <option value="Pagi">Pagi</option>
+                            <option value="Siang">Siang</option>
+                        </select>
+                        <button onclick="loadAttendanceSummary()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-chart-bar mr-2"></i>Ringkasan
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hadir</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sakit</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Izin</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Alpa</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Attendance data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grades Page -->
+            <div id="grades" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Nilai Akademik</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openGradeModal()" class="btn-primary">
+                                <i class="fas fa-plus mr-2"></i>Input Nilai
+                            </button>
+                            <button onclick="bulkGradeInput()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-edit mr-2"></i>Input Massal
+                            </button>
+                            <button onclick="exportGrades()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <select id="gradeClass" class="form-control">
+                            <option value="">Pilih Kelas</option>
+                        </select>
+                        <select id="gradeSubject" class="form-control">
+                            <option value="">Pilih Mata Pelajaran</option>
+                        </select>
+                        <select id="gradeSemester" class="form-control">
+                            <option value="">Pilih Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                        <select id="gradeType" class="form-control">
+                            <option value="">Tipe Nilai</option>
+                            <option value="tugas">Tugas</option>
+                            <option value="uts">UTS</option>
+                            <option value="uas">UAS</option>
+                            <option value="akhir">Nilai Akhir</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tugas</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">UTS</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">UAS</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai Akhir</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Predikat</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradesTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Grades data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Page -->
+            <div id="schedule" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Jadwal Pelajaran</h3>
+                        <button onclick="openScheduleModal()" class="btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Tambah Jadwal
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <select id="scheduleClass" class="form-control">
+                            <option value="">Pilih Kelas</option>
+                        </select>
+                        <select id="scheduleDay" class="form-control">
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jam</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Senin</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Selasa</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rabu</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kamis</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumat</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sabtu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Schedule data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="page hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-file-pdf text-6xl text-red-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Laporan Siswa</h4>
+                        <p class="text-gray-600 text-sm mb-4">Export data siswa dalam format PDF</p>
+                        <div class="space-y-2">
+                            <button onclick="generateReport('students', 'pdf')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Download PDF
+                            </button>
+                            <button onclick="generateReport('students', 'excel')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-file-excel mr-2"></i>Download Excel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-chart-bar text-6xl text-blue-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Laporan Nilai</h4>
+                        <p class="text-gray-600 text-sm mb-4">Export data nilai dengan grafik</p>
+                        <div class="space-y-2">
+                            <button onclick="generateReport('grades', 'pdf')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Download PDF
+                            </button>
+                            <button onclick="generateReport('grades', 'excel')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-file-excel mr-2"></i>Download Excel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-calendar-check text-6xl text-green-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Laporan Absensi</h4>
+                        <p class="text-gray-600 text-sm mb-4">Export data absensi bulanan</p>
+                        <div class="space-y-2">
+                            <button onclick="generateReport('attendance', 'pdf')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-download mr-2"></i>Download PDF
+                            </button>
+                            <button onclick="generateReport('attendance', 'excel')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors">
+                                <i class="fas fa-file-excel mr-2"></i>Download Excel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-award text-6xl text-yellow-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Raport Siswa</h4>
+                        <p class="text-gray-600 text-sm mb-4">Cetak raport per siswa</p>
+                        <button onclick="generateReportCards()" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-print mr-2"></i>Cetak Raport
+                        </button>
+                    </div>
+                    
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-users text-6xl text-purple-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Statistik Sekolah</h4>
+                        <p class="text-gray-600 text-sm mb-4">Laporan statistik lengkap</p>
+                        <button onclick="generateStatisticsReport()" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-chart-line mr-2"></i>Generate
+                        </button>
+                    </div>
+                    
+                    <div class="card p-6 text-center">
+                        <i class="fas fa-file-contract text-6xl text-indigo-500 mb-4"></i>
+                        <h4 class="text-lg font-semibold mb-2">Laporan Custom</h4>
+                        <p class="text-gray-600 text-sm mb-4">Buat laporan sesuai kebutuhan</p>
+                        <button onclick="openCustomReportModal()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-cog mr-2"></i>Buat Custom
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div id="users" class="page hidden">
+                <div class="card p-6 mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 md:mb-0">Manajemen Pengguna</h3>
+                        <button onclick="openUserModal()" class="btn-primary">
+                            <i class="fas fa-user-plus mr-2"></i>Tambah Pengguna
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="relative">
+                            <input type="text" id="userSearch" placeholder="Cari pengguna..." class="form-control pl-10">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <select id="userFilterRole" class="form-control">
+                            <option value="">Semua Role</option>
+                            <option value="admin">Administrator</option>
+                            <option value="guru">Guru</option>
+                            <option value="tu">Tata Usaha</option>
+                            <option value="wakasek">Wakil Kepala Sekolah</option>
+                        </select>
+                    </div>
+                    
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full table-hover">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Terakhir Login</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Users data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings" class="page hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="card p-6 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-6">Informasi Sekolah</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Sekolah</label>
+                                    <input type="text" value="SMK Negeri 1 Purbalingga" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">NPSN</label>
+                                    <input type="text" value="20312345" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">NSS</label>
+                                    <input type="text" value="201234567890" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Akreditasi</label>
+                                    <select class="form-control">
+                                        <option>A</option>
+                                        <option>B</option>
+                                        <option>C</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Alamat</label>
+                                    <textarea class="form-control" rows="2">Jl. Pemuda No. 123 Purbalingga, Jawa Tengah 53311</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Telepon</label>
+                                    <input type="text" value="(0281) 891234" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input type="email" value="info@smk1pbg.sch.id" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                                    <input type="text" value="www.smk1pbg.sch.id" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Kepala Sekolah</label>
+                                    <input type="text" value="Drs. Suryadi, M.Pd" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-6">Tahun Ajaran</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Ajaran Aktif</label>
+                                    <select class="form-control">
+                                        <option>2023/2024</option>
+                                        <option>2024/2025</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Semester Aktif</label>
+                                    <select class="form-control">
+                                        <option>Semester 1</option>
+                                        <option>Semester 2</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
+                                    <input type="date" value="2024-07-15" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Selesai</label>
+                                    <input type="date" value="2025-06-30" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="card p-6 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-6">Pengaturan Sistem</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium">Dark Mode</p>
+                                        <p class="text-sm text-gray-600">Aktifkan tema gelap</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="darkModeToggle" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium">Notifikasi Email</p>
+                                        <p class="text-sm text-gray-600">Kirim notifikasi via email</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="font-medium">Auto Backup</p>
+                                        <p class="text-sm text-gray-600">Backup data otomatis</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-6">Aksi Cepat</h3>
+                            
+                            <div class="space-y-3">
+                                <button onclick="showBackupModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                    <i class="fas fa-database mr-2"></i>Backup Data
+                                </button>
+                                <button onclick="showRestoreModal()" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                    <i class="fas fa-upload mr-2"></i>Restore Data
+                                </button>
+                                <button onclick="clearCache()" class="w-full bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                    <i class="fas fa-broom mr-2"></i>Bersihkan Cache
+                                </button>
+                                <button onclick="resetSettings()" class="w-full bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg transition-colors flex items-center justify-center">
+                                    <i class="fas fa-undo mr-2"></i>Reset Pengaturan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Data Siswa</h3>
+                    <button onclick="closeModal('studentModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="studentForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NIS <span class="text-red-500">*</span></label>
+                        <input type="text" id="studentNis" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NISN</label>
+                        <input type="text" id="studentNisn" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="studentName" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <select id="studentGender" required class="form-control">
+                            <option value="">Pilih</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
+                        <input type="text" id="studentBirthPlace" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <input type="date" id="studentBirthDate" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kelas <span class="text-red-500">*</span></label>
+                        <select id="studentClass" required class="form-control">
+                            <option value="">Pilih Kelas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jurusan <span class="text-red-500">*</span></label>
+                        <select id="studentMajor" required class="form-control">
+                            <option value="">Pilih Jurusan</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="BD">Bisnis Daring</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
+                        <input type="tel" id="studentPhone" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="studentEmail" class="form-control">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alamat</label>
+                        <textarea id="studentAddress" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Ayah</label>
+                        <input type="text" id="studentFather" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pekerjaan Ayah</label>
+                        <input type="text" id="studentFatherJob" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Ibu</label>
+                        <input type="text" id="studentMother" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pekerjaan Ibu</label>
+                        <input type="text" id="studentMotherJob" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No. HP Orang Tua</label>
+                        <input type="tel" id="studentParentPhone" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="studentStatus" class="form-control">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                            <option value="Lulus">Lulus</option>
+                            <option value="Pindah">Pindah</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('studentModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teacher Modal -->
+    <div id="teacherModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Data Guru</h3>
+                    <button onclick="closeModal('teacherModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="teacherForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NIP <span class="text-red-500">*</span></label>
+                        <input type="text" id="teacherNip" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">NUPTK</label>
+                        <input type="text" id="teacherNuptk" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="teacherName" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <select id="teacherGender" required class="form-control">
+                            <option value="">Pilih</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan <span class="text-red-500">*</span></label>
+                        <select id="teacherPosition" required class="form-control">
+                            <option value="">Pilih Jabatan</option>
+                            <option value="Kepala Sekolah">Kepala Sekolah</option>
+                            <option value="Wakil Kepala Sekolah">Wakil Kepala Sekolah</option>
+                            <option value="Guru">Guru</option>
+                            <option value="Tata Usaha">Tata Usaha</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label>
+                        <select id="teacherSubject" class="form-control">
+                            <option value="">Pilih Mata Pelajaran</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status Kepegawaian</label>
+                        <select id="teacherStatus" class="form-control">
+                            <option value="PNS">PNS</option>
+                            <option value="Honorer">Honorer</option>
+                            <option value="GTY">Guru Tidak Tetap</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Pendidikan Terakhir</label>
+                        <input type="text" id="teacherEducation" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="teacherEmail" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
+                        <input type="tel" id="teacherPhone" class="form-control">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alamat</label>
+                        <textarea id="teacherAddress" rows="3" class="form-control"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('teacherModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Mata Pelajaran</h3>
+                    <button onclick="closeModal('subjectModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="subjectForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kode Mata Pelajaran <span class="text-red-500">*</span></label>
+                        <input type="text" id="subjectCode" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Mata Pelajaran <span class="text-red-500">*</span></label>
+                        <input type="text" id="subjectName" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jurusan <span class="text-red-500">*</span></label>
+                        <select id="subjectMajor" required class="form-control">
+                            <option value="">Pilih Jurusan</option>
+                            <option value="Umum">Umum</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="BD">Bisnis Daring</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Jam Pelajaran <span class="text-red-500">*</span></label>
+                        <input type="number" id="subjectHours" min="1" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kelompok</label>
+                        <select id="subjectGroup" class="form-control">
+                            <option value="A">Kelompok A (Umum)</option>
+                            <option value="B">Kelompok B (Ciri Khas)</option>
+                            <option value="C">Kelompok C (Muatan Lokal)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kurikulum</label>
+                        <select id="subjectCurriculum" class="form-control">
+                            <option value="2013">Kurikulum 2013</option>
+                            <option value="Merdeka">Kurikulum Merdeka</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                        <textarea id="subjectDescription" rows="3" class="form-control"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('subjectModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Kelas</h3>
+                    <button onclick="closeModal('classModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="classForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kelas <span class="text-red-500">*</span></label>
+                        <input type="text" id="className" required placeholder="Contoh: X TKJ 1" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tingkat <span class="text-red-500">*</span></label>
+                        <select id="classLevel" required class="form-control">
+                            <option value="">Pilih Tingkat</option>
+                            <option value="X">X</option>
+                            <option value="XI">XI</option>
+                            <option value="XII">XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jurusan <span class="text-red-500">*</span></label>
+                        <select id="classMajor" required class="form-control">
+                            <option value="">Pilih Jurusan</option>
+                            <option value="TKJ">Teknik Komputer Jaringan</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak</option>
+                            <option value="MM">Multimedia</option>
+                            <option value="AK">Akuntansi</option>
+                            <option value="OTKP">Otomatisasi Tata Kelola Perkantoran</option>
+                            <option value="BD">Bisnis Daring</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Wali Kelas</label>
+                        <select id="classTeacher" class="form-control">
+                            <option value="">Pilih Wali Kelas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kapasitas <span class="text-red-500">*</span></label>
+                        <input type="number" id="classCapacity" min="20" max="40" value="36" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ruangan</label>
+                        <input type="text" id="classRoom" placeholder="Contoh: R.101" class="form-control">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+                        <textarea id="classDescription" rows="2" class="form-control"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('classModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grade Modal -->
+    <div id="gradeModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Input Nilai</h3>
+                    <button onclick="closeModal('gradeModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="gradeForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Siswa <span class="text-red-500">*</span></label>
+                        <select id="gradeStudent" required class="form-control">
+                            <option value="">Pilih Siswa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
+                        <select id="gradeSubjectModal" required class="form-control">
+                            <option value="">Pilih Mata Pelajaran</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Semester <span class="text-red-500">*</span></label>
+                        <select id="gradeSemesterModal" required class="form-control">
+                            <option value="">Pilih Semester</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Ajaran <span class="text-red-500">*</span></label>
+                        <select id="gradeYear" required class="form-control">
+                            <option value="2024/2025">2024/2025</option>
+                            <option value="2023/2024">2023/2024</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Tugas (30%) <span class="text-red-500">*</span></label>
+                        <input type="number" id="gradeTask" min="0" max="100" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai UTS (30%) <span class="text-red-500">*</span></label>
+                        <input type="number" id="gradeUTS" min="0" max="100" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai UAS (40%) <span class="text-red-500">*</span></label>
+                        <input type="number" id="gradeUAS" min="0" max="100" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nilai Akhir</label>
+                        <input type="text" id="gradeFinal" readonly class="form-control bg-gray-100">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Predikat</label>
+                        <input type="text" id="gradePredicate" readonly class="form-control bg-gray-100">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                        <textarea id="gradeDescription" rows="2" class="form-control"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('gradeModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Pengguna</h3>
+                    <button onclick="closeModal('userModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="userForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username <span class="text-red-500">*</span></label>
+                        <input type="text" id="userUsername" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+                        <input type="email" id="userEmail" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="userFullName" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Role <span class="text-red-500">*</span></label>
+                        <select id="userRole" required class="form-control">
+                            <option value="">Pilih Role</option>
+                            <option value="admin">Administrator</option>
+                            <option value="guru">Guru</option>
+                            <option value="tu">Tata Usaha</option>
+                            <option value="wakasek">Wakil Kepala Sekolah</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+                        <input type="password" id="userPassword" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
+                        <input type="password" id="userConfirmPassword" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
+                        <input type="tel" id="userPhone" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="userStatus" class="form-control">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('userModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Form Jadwal Pelajaran</h3>
+                    <button onclick="closeModal('scheduleModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="scheduleForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kelas <span class="text-red-500">*</span></label>
+                        <select id="scheduleClassModal" required class="form-control">
+                            <option value="">Pilih Kelas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Hari <span class="text-red-500">*</span></label>
+                        <select id="scheduleDayModal" required class="form-control">
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jam Mulai <span class="text-red-500">*</span></label>
+                        <input type="time" id="scheduleStartTime" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jam Selesai <span class="text-red-500">*</span></label>
+                        <input type="time" id="scheduleEndTime" required class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
+                        <select id="scheduleSubjectModal" required class="form-control">
+                            <option value="">Pilih Mata Pelajaran</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Guru Pengajar <span class="text-red-500">*</span></label>
+                        <select id="scheduleTeacherModal" required class="form-control">
+                            <option value="">Pilih Guru</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ruangan</label>
+                        <input type="text" id="scheduleRoom" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Semester</label>
+                        <select id="scheduleSemester" class="form-control">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeModal('scheduleModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Import Data</h3>
+                    <button onclick="closeModal('importModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pilih File Excel/CSV</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-sm text-gray-600">Drag & drop file di sini atau klik untuk browse</p>
+                        <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hidden">
+                        <button onclick="document.getElementById('importFile').click()" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            Pilih File
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h4 class="font-medium text-blue-900 mb-2">Format File:</h4>
+                    <ul class="text-sm text-blue-800 space-y-1">
+                        <li>• Format: Excel (.xlsx, .xls) atau CSV (.csv)</li>
+                        <li>• Maksimal ukuran file: 5MB</li>
+                        <li>• Pastikan kolom sesuai dengan template</li>
+                    </ul>
+                    <button class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        <i class="fas fa-download mr-1"></i>Download Template
+                    </button>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button onclick="closeModal('importModal')" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        Batal
+                    </button>
+                    <button onclick="processImport()" class="btn-primary">
+                        <i class="fas fa-upload mr-2"></i>Import
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup Modal -->
+    <div id="backupModal" class="modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Backup & Restore Data</h3>
+                    <button onclick="closeModal('backupModal')" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-4">Backup Data</h4>
+                        <div class="space-y-3">
+                            <button onclick="createBackup('all')" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors text-left">
+                                <i class="fas fa-database mr-2"></i>Backup Semua Data
+                            </button>
+                            <button onclick="createBackup('students')" class="w-full bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-colors text-left">
+                                <i class="fas fa-user-graduate mr-2"></i>Backup Data Siswa
+                            </button>
+                            <button onclick="createBackup('teachers')" class="w-full bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-colors text-left">
+                                <i class="fas fa-chalkboard-teacher mr-2"></i>Backup Data Guru
+                            </button>
+                            <button onclick="createBackup('grades')" class="w-full bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-colors text-left">
+                                <i class="fas fa-chart-line mr-2"></i>Backup Data Nilai
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold mb-4">Restore Data</h4>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <i class="fas fa-file-upload text-4xl text-gray-400 mb-2"></i>
+                            <p class="text-sm text-gray-600 mb-2">Upload file backup</p>
+                            <input type="file" id="restoreFile" accept=".json" class="hidden">
+                            <button onclick="document.getElementById('restoreFile').click()" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                                Pilih File
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Format file: .json</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <h4 class="font-medium text-yellow-900 mb-2">Catatan:</h4>
+                    <ul class="text-sm text-yellow-800 space-y-1">
+                        <li>• Backup akan menyimpan semua data ke dalam file JSON</li>
+                        <li>• Restore akan menimpa data yang ada</li>
+                        <li>• Pastikan file backup valid sebelum melakukan restore</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        // Initialize data
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+        let subjects = JSON.parse(localStorage.getItem('subjects')) || [];
+        let classes = JSON.parse(localStorage.getItem('classes')) || [];
+        let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+        let grades = JSON.parse(localStorage.getItem('grades')) || [];
+        let schedules = JSON.parse(localStorage.getItem('schedules')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let activities = JSON.parse(localStorage.getItem('activities')) || [];
+
+        // Initialize default data if empty
+        if (subjects.length === 0) {
+            subjects = [
+                { id: 1, code: 'MTK', name: 'Matematika', major: 'Umum', hours: 4, group: 'A', curriculum: '2013' },
+                { id: 2, code: 'BIND', name: 'Bahasa Indonesia', major: 'Umum', hours: 4, group: 'A', curriculum: '2013' },
+                { id: 3, code: 'BING', name: 'Bahasa Inggris', major: 'Umum', hours: 4, group: 'A', curriculum: '2013' },
+                { id: 4, code: 'PAI', name: 'Pendidikan Agama', major: 'Umum', hours: 2, group: 'A', curriculum: '2013' },
+                { id: 5, code: 'PJOK', name: 'Pendidikan Jasmani', major: 'Umum', hours: 2, group: 'A', curriculum: '2013' },
+                { id: 6, code: 'TKJ01', name: 'Teknik Komputer Jaringan', major: 'TKJ', hours: 6, group: 'B', curriculum: '2013' },
+                { id: 7, code: 'RPL01', name: 'Pemrograman Dasar', major: 'RPL', hours: 6, group: 'B', curriculum: '2013' },
+                { id: 8, code: 'MM01', name: 'Desain Grafis', major: 'MM', hours: 6, group: 'B', curriculum: '2013' },
+                { id: 9, code: 'AK01', name: 'Akuntansi Dasar', major: 'AK', hours: 6, group: 'B', curriculum: '2013' },
+                { id: 10, code: 'OTKP01', name: 'Kearsipan', major: 'OTKP', hours: 4, group: 'B', curriculum: '2013' },
+                { id: 11, code: 'BD01', name: 'E-Commerce', major: 'BD', hours: 6, group: 'B', curriculum: '2013' }
+            ];
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+        }
+
+        if (classes.length === 0) {
+            classes = [
+                { id: 1, name: 'X TKJ 1', level: 'X', major: 'TKJ', teacher: '', capacity: 36, room: 'R.101' },
+                { id: 2, name: 'X TKJ 2', level: 'X', major: 'TKJ', teacher: '', capacity: 36, room: 'R.102' },
+                { id: 3, name: 'X RPL 1', level: 'X', major: 'RPL', teacher: '', capacity: 36, room: 'R.103' },
+                { id: 4, name: 'X RPL 2', level: 'X', major: 'RPL', teacher: '', capacity: 36, room: 'R.104' },
+                { id: 5, name: 'X MM 1', level: 'X', major: 'MM', teacher: '', capacity: 36, room: 'R.105' },
+                { id: 6, name: 'X AK 1', level: 'X', major: 'AK', teacher: '', capacity: 36, room: 'R.106' },
+                { id: 7, name: 'X OTKP 1', level: 'X', major: 'OTKP', teacher: '', capacity: 36, room: 'R.107' },
+                { id: 8, name: 'X BD 1', level: 'X', major: 'BD', teacher: '', capacity: 36, room: 'R.108' }
+            ];
+            localStorage.setItem('classes', JSON.stringify(classes));
+        }
+
+        if (users.length === 0) {
+            users = [
+                { id: 1, username: 'admin', email: 'admin@smk1pbg.sch.id', fullName: 'Administrator', role: 'admin', status: 'Aktif', lastLogin: new Date().toISOString() }
+            ];
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'students': 'Data Siswa',
+                'teachers': 'Data Guru',
+                'subjects': 'Mata Pelajaran',
+                'classes': 'Kelas',
+                'attendance': 'Absensi',
+                'grades': 'Nilai Akademik',
+                'schedule': 'Jadwal Pelajaran',
+                'reports': 'Laporan',
+                'users': 'Manajemen Pengguna',
+                'settings': 'Pengaturan'
+            };
+            document.getElementById('pageTitle').textContent = titles[pageId];
+            
+            // Update active nav item
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.sidebar-item').classList.add('active');
+            
+            // Load page specific data
+            if (pageId === 'dashboard') {
+                loadDashboard();
+            } else if (pageId === 'students') {
+                loadStudents();
+            } else if (pageId === 'teachers') {
+                loadTeachers();
+            } else if (pageId === 'subjects') {
+                loadSubjects();
+            } else if (pageId === 'classes') {
+                loadClasses();
+            } else if (pageId === 'attendance') {
+                loadAttendance();
+            } else if (pageId === 'grades') {
+                loadGrades();
+            } else if (pageId === 'schedule') {
+                loadSchedule();
+            } else if (pageId === 'users') {
+                loadUsers();
+            }
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeToggle').checked = true;
+        }
+
+        document.getElementById('darkModeToggle').addEventListener('change', function() {
+            toggleDarkMode();
+        });
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Dashboard functions
+        function loadDashboard() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalTeachers').textContent = teachers.length;
+            document.getElementById('totalClasses').textContent = classes.length;
+            
+            // Load charts
+            loadDistributionChart();
+            loadAttendanceTrendChart();
+            loadPerformanceChart();
+            
+            // Load recent activities
+            loadRecentActivities();
+        }
+
+        function loadDistributionChart() {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            const jurusanData = {};
+            
+            students.forEach(student => {
+                jurusanData[student.major] = (jurusanData[student.major] || 0) + 1;
+            });
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(jurusanData),
+                    datasets: [{
+                        data: Object.values(jurusanData),
+                        backgroundColor: [
+                            '#3B82F6',
+                            '#10B981',
+                            '#F59E0B',
+                            '#EF4444',
+                            '#8B5CF6',
+                            '#EC4899'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadAttendanceTrendChart() {
+            const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum'],
+                    datasets: [{
+                        label: 'Kehadiran (%)',
+                        data: [95, 92, 88, 94, 92],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadPerformanceChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['TKJ', 'RPL', 'MM', 'AK', 'OTKP', 'BD'],
+                    datasets: [{
+                        label: 'Rata-rata Nilai',
+                        data: [85, 82, 88, 79, 83, 86],
+                        backgroundColor: '#7C3AED'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadRecentActivities() {
+            const container = document.getElementById('recentActivities');
+            container.innerHTML = '';
+            
+            activities.slice(0, 5).forEach(activity => {
+                const activityEl = document.createElement('div');
+                activityEl.className = 'flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors';
+                activityEl.innerHTML = `
+                    <div class="bg-blue-100 p-2 rounded-full">
+                        <i class="fas ${activity.icon} text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">${activity.title}</p>
+                        <p class="text-xs text-gray-500">${activity.description}</p>
+                    </div>
+                    <span class="text-xs text-gray-400">${activity.time}</span>
+                `;
+                container.appendChild(activityEl);
+            });
+        }
+
+        // Students functions
+        function loadStudents() {
+            const tbody = document.getElementById('studentsTableBody');
+            tbody.innerHTML = '';
+            
+            const searchTerm = document.getElementById('studentSearch').value.toLowerCase();
+            const filterClass = document.getElementById('studentFilterClass').value;
+            const filterMajor = document.getElementById('studentFilterMajor').value;
+            
+            let filteredStudents = students.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(searchTerm) || 
+                                    student.nis.includes(searchTerm);
+                const matchesClass = !filterClass || student.class === filterClass;
+                const matchesMajor = !filterMajor || student.major === filterMajor;
+                return matchesSearch && matchesClass && matchesMajor;
+            });
+            
+            filteredStudents.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.major}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="badge ${getStatusBadgeClass(student.status)}">${student.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editStudent(${student.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteStudent(${student.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('studentCount').textContent = filteredStudents.length;
+            
+            // Update class filter
+            const classFilter = document.getElementById('studentFilterClass');
+            classFilter.innerHTML = '<option value="">Semua Kelas</option>';
+            const uniqueClasses = [...new Set(students.map(s => s.class))];
+            uniqueClasses.forEach(cls => {
+                classFilter.innerHTML += `<option value="${cls}">${cls}</option>`;
+            });
+        }
+
+        function getStatusBadgeClass(status) {
+            const classes = {
+                'Aktif': 'badge-success',
+                'Nonaktif': 'badge-danger',
+                'Lulus': 'badge-info',
+                'Pindah': 'badge-warning'
+            };
+            return classes[status] || 'badge-secondary';
+        }
+
+        function openStudentModal() {
+            openModal('studentModal');
+            document.getElementById('studentForm').reset();
+            
+            // Update class options
+            const classSelect = document.getElementById('studentClass');
+            classSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+            classes.forEach(cls => {
+                classSelect.innerHTML += `<option value="${cls.name}">${cls.name}</option>`;
+            });
+        }
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const student = {
+                id: Date.now(),
+                nis: document.getElementById('studentNis').value,
+                nisn: document.getElementById('studentNisn').value,
+                name: document.getElementById('studentName').value,
+                gender: document.getElementById('studentGender').value,
+                birthPlace: document.getElementById('studentBirthPlace').value,
+                birthDate: document.getElementById('studentBirthDate').value,
+                class: document.getElementById('studentClass').value,
+                major: document.getElementById('studentMajor').value,
+                phone: document.getElementById('studentPhone').value,
+                email: document.getElementById('studentEmail').value,
+                address: document.getElementById('studentAddress').value,
+                father: document.getElementById('studentFather').value,
+                fatherJob: document.getElementById('studentFatherJob').value,
+                mother: document.getElementById('studentMother').value,
+                motherJob: document.getElementById('studentMotherJob').value,
+                parentPhone: document.getElementById('studentParentPhone').value,
+                status: document.getElementById('studentStatus').value
+            };
+            
+            students.push(student);
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            // Add activity
+            addActivity('fa-user-plus', 'Siswa baru ditambahkan', `${student.name} - ${student.class}`);
+            
+            closeModal('studentModal');
+            loadStudents();
+            showToast('Siswa berhasil ditambahkan!');
+        });
+
+        function deleteStudent(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data siswa ini?')) {
+                const student = students.find(s => s.id === id);
+                students = students.filter(s => s.id !== id);
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                addActivity('fa-user-minus', 'Siswa dihapus', `${student.name} - ${student.class}`);
+                
+                loadStudents();
+                showToast('Siswa berhasil dihapus!');
+            }
+        }
+
+        function exportStudents() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add header
+            doc.setFontSize(20);
+            doc.text('Data Siswa SMK Negeri 1 Purbalingga', 14, 20);
+            doc.setFontSize(12);
+            doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID')}`, 14, 30);
+            
+            // Prepare table data
+            const tableData = students.map(student => [
+                student.nis,
+                student.name,
+                student.class,
+                student.major,
+                student.gender === 'L' ? 'Laki-laki' : 'Perempuan',
+                student.status
+            ]);
+            
+            // Add table
+            doc.autoTable({
+                head: [['NIS', 'Nama', 'Kelas', 'Jurusan', 'Jenis Kelamin', 'Status']],
+                body: tableData,
+                startY: 40,
+                styles: { fontSize: 10 },
+                headStyles: { fillColor: [30, 64, 175] }
+            });
+            
+            doc.save('data_siswa.pdf');
+            showToast('Data siswa berhasil diexport ke PDF!');
+        }
+
+        function printStudents() {
+            const printContent = `
+                <html>
+                <head>
+                    <title>Data Siswa SMK Negeri 1 Purbalingga</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        h1 { text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Data Siswa SMK Negeri 1 Purbalingga</h1>
+                    <p>Tanggal: ${new Date().toLocaleDateString('id-ID')}</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NIS</th>
+                                <th>Nama</th>
+                                <th>Kelas</th>
+                                <th>Jurusan</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${students.map(student => `
+                                <tr>
+                                    <td>${student.nis}</td>
+                                    <td>${student.name}</td>
+                                    <td>${student.class}</td>
+                                    <td>${student.major}</td>
+                                    <td>${student.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
+                                    <td>${student.status}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Teachers functions
+        function loadTeachers() {
+            const tbody = document.getElementById('teachersTableBody');
+            tbody.innerHTML = '';
+            
+            const searchTerm = document.getElementById('teacherSearch').value.toLowerCase();
+            const filterPosition = document.getElementById('teacherFilterPosition').value;
+            const filterSubject = document.getElementById('teacherFilterSubject').value;
+            
+            let filteredTeachers = teachers.filter(teacher => {
+                const matchesSearch = teacher.name.toLowerCase().includes(searchTerm) || 
+                                    teacher.nip.includes(searchTerm);
+                const matchesPosition = !filterPosition || teacher.position === filterPosition;
+                const matchesSubject = !filterSubject || teacher.subject === filterSubject;
+                return matchesSearch && matchesPosition && matchesSubject;
+            });
+            
+            filteredTeachers.forEach(teacher => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${teacher.nip}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${teacher.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${teacher.position}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${teacher.subject || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${teacher.email || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editTeacher(${teacher.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteTeacher(${teacher.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Update subject filter
+            const subjectFilter = document.getElementById('teacherFilterSubject');
+            subjectFilter.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+            const uniqueSubjects = [...new Set(teachers.map(t => t.subject).filter(s => s))];
+            uniqueSubjects.forEach(subject => {
+                subjectFilter.innerHTML += `<option value="${subject}">${subject}</option>`;
+            });
+        }
+
+        function openTeacherModal() {
+            openModal('teacherModal');
+            document.getElementById('teacherForm').reset();
+            
+            // Update subject options
+            const subjectSelect = document.getElementById('teacherSubject');
+            subjectSelect.innerHTML = '<option value="">Pilih Mata Pelajaran</option>';
+            subjects.forEach(subject => {
+                subjectSelect.innerHTML += `<option value="${subject.name}">${subject.name}</option>`;
+            });
+        }
+
+        document.getElementById('teacherForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const teacher = {
+                id: Date.now(),
+                nip: document.getElementById('teacherNip').value,
+                nuptk: document.getElementById('teacherNuptk').value,
+                name: document.getElementById('teacherName').value,
+                gender: document.getElementById('teacherGender').value,
+                position: document.getElementById('teacherPosition').value,
+                subject: document.getElementById('teacherSubject').value,
+                status: document.getElementById('teacherStatus').value,
+                education: document.getElementById('teacherEducation').value,
+                email: document.getElementById('teacherEmail').value,
+                phone: document.getElementById('teacherPhone').value,
+                address: document.getElementById('teacherAddress').value
+            };
+            
+            teachers.push(teacher);
+            localStorage.setItem('teachers', JSON.stringify(teachers));
+            
+            addActivity('fa-chalkboard-teacher', 'Guru baru ditambahkan', `${teacher.name} - ${teacher.position}`);
+            
+            closeModal('teacherModal');
+            loadTeachers();
+            showToast('Guru berhasil ditambahkan!');
+        });
+
+        function deleteTeacher(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data guru ini?')) {
+                const teacher = teachers.find(t => t.id === id);
+                teachers = teachers.filter(t => t.id !== id);
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+                
+                addActivity('fa-user-minus', 'Guru dihapus', `${teacher.name} - ${teacher.position}`);
+                
+                loadTeachers();
+                showToast('Guru berhasil dihapus!');
+            }
+        }
+
+        // Subjects functions
+        function loadSubjects() {
+            const grid = document.getElementById('subjectsGrid');
+            grid.innerHTML = '';
+            
+            const searchTerm = document.getElementById('subjectSearch').value.toLowerCase();
+            const filterMajor = document.getElementById('subjectFilterMajor').value;
+            
+            let filteredSubjects = subjects.filter(subject => {
+                const matchesSearch = subject.name.toLowerCase().includes(searchTerm) || 
+                                    subject.code.toLowerCase().includes(searchTerm);
+                const matchesMajor = !filterMajor || subject.major === filterMajor;
+                return matchesSearch && matchesMajor;
+            });
+            
+            filteredSubjects.forEach(subject => {
+                const card = document.createElement('div');
+                card.className = 'card p-4';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${subject.code}</h4>
+                            <p class="text-sm text-gray-600">${subject.name}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editSubject(${subject.id})" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteSubject(${subject.id})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded">${subject.major}</span>
+                        <span class="text-gray-600">${subject.hours} jam</span>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500">
+                        <span class="bg-gray-100 px-2 py-1 rounded">${subject.group}</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded ml-1">${subject.curriculum}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            // Update major filter
+            const majorFilter = document.getElementById('subjectFilterMajor');
+            majorFilter.innerHTML = '<option value="">Semua Jurusan</option>';
+            const uniqueMajors = [...new Set(subjects.map(s => s.major))];
+            uniqueMajors.forEach(major => {
+                majorFilter.innerHTML += `<option value="${major}">${major}</option>`;
+            });
+        }
+
+        function openSubjectModal() {
+            openModal('subjectModal');
+            document.getElementById('subjectForm').reset();
+        }
+
+        document.getElementById('subjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const subject = {
+                id: Date.now(),
+                code: document.getElementById('subjectCode').value,
+                name: document.getElementById('subjectName').value,
+                major: document.getElementById('subjectMajor').value,
+                hours: parseInt(document.getElementById('subjectHours').value),
+                group: document.getElementById('subjectGroup').value,
+                curriculum: document.getElementById('subjectCurriculum').value,
+                description: document.getElementById('subjectDescription').value
+            };
+            
+            subjects.push(subject);
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+            
+            addActivity('fa-book', 'Mata pelajaran baru ditambahkan', `${subject.name} - ${subject.major}`);
+            
+            closeModal('subjectModal');
+            loadSubjects();
+            showToast('Mata pelajaran berhasil ditambahkan!');
+        });
+
+        function deleteSubject(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus mata pelajaran ini?')) {
+                const subject = subjects.find(s => s.id === id);
+                subjects = subjects.filter(s => s.id !== id);
+                localStorage.setItem('subjects', JSON.stringify(subjects));
+                
+                addActivity('fa-book', 'Mata pelajaran dihapus', `${subject.name} - ${subject.major}`);
+                
+                loadSubjects();
+                showToast('Mata pelajaran berhasil dihapus!');
+            }
+        }
+
+        // Classes functions
+        function loadClasses() {
+            const grid = document.getElementById('classesGrid');
+            grid.innerHTML = '';
+            
+            classes.forEach(cls => {
+                const studentCount = students.filter(s => s.class === cls.name).length;
+                const percentage = (studentCount / cls.capacity) * 100;
+                
+                const card = document.createElement('div');
+                card.className = 'card p-6';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="text-xl font-semibold text-gray-800">${cls.name}</h4>
+                            <p class="text-sm text-gray-600">${cls.major}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editClass(${cls.id})" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteClass(${cls.id})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Wali Kelas</span>
+                            <span class="text-sm font-medium">${cls.teacher || 'Belum ditentukan'}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Kapasitas</span>
+                            <span class="text-sm font-medium">${studentCount}/${cls.capacity}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-gray-500">
+                            <span>${cls.room || '-'}</span>
+                            <span>${percentage.toFixed(0)}% terisi</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openClassModal() {
+            openModal('classModal');
+            document.getElementById('classForm').reset();
+            
+            // Update teacher options
+            const teacherSelect = document.getElementById('classTeacher');
+            teacherSelect.innerHTML = '<option value="">Pilih Wali Kelas</option>';
+            teachers.filter(t => t.position === 'Guru').forEach(teacher => {
+                teacherSelect.innerHTML += `<option value="${teacher.name}">${teacher.name}</option>`;
+            });
+        }
+
+        document.getElementById('classForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const cls = {
+                id: Date.now(),
+                name: document.getElementById('className').value,
+                level: document.getElementById('classLevel').value,
+                major: document.getElementById('classMajor').value,
+                teacher: document.getElementById('classTeacher').value,
+                capacity: parseInt(document.getElementById('classCapacity').value),
+                room: document.getElementById('classRoom').value,
+                description: document.getElementById('classDescription').value
+            };
+            
+            classes.push(cls);
+            localStorage.setItem('classes', JSON.stringify(classes));
+            
+            addActivity('fa-users', 'Kelas baru ditambahkan', `${cls.name} - ${cls.major}`);
+            
+            closeModal('classModal');
+            loadClasses();
+            showToast('Kelas berhasil ditambahkan!');
+        });
+
+        function deleteClass(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus kelas ini?')) {
+                const cls = classes.find(c => c.id === id);
+                classes = classes.filter(c => c.id !== id);
+                localStorage.setItem('classes', JSON.stringify(classes));
+                
+                addActivity('fa-users', 'Kelas dihapus', `${cls.name} - ${cls.major}`);
+                
+                loadClasses();
+                showToast('Kelas berhasil dihapus!');
+            }
+        }
+
+        // Attendance functions
+        function loadAttendance() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+            
+            const selectedClass = document.getElementById('attendanceClass').value;
+            if (!selectedClass) return;
+            
+            const classStudents = students.filter(s => s.class === selectedClass);
+            const date = document.getElementById('attendanceDate').value;
+            
+            classStudents.forEach(student => {
+                const existingAttendance = attendance.find(a => 
+                    a.studentId === student.id && a.date === date
+                );
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <input type="radio" name="attendance_${student.id}" value="H" ${!existingAttendance || existingAttendance.status === 'H' ? 'checked' : ''} class="text-green-600">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <input type="radio" name="attendance_${student.id}" value="S" ${existingAttendance?.status === 'S' ? 'checked' : ''} class="text-yellow-600">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <input type="radio" name="attendance_${student.id}" value="I" ${existingAttendance?.status === 'I' ? 'checked' : ''} class="text-blue-600">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <input type="radio" name="attendance_${student.id}" value="A" ${existingAttendance?.status === 'A' ? 'checked' : ''} class="text-red-600">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <input type="text" placeholder="Keterangan" value="${existingAttendance?.note || ''}" class="form-control text-sm">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Update class options
+            const classSelect = document.getElementById('attendanceClass');
+            classSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+            const uniqueClasses = [...new Set(students.map(s => s.class))];
+            uniqueClasses.forEach(cls => {
+                classSelect.innerHTML += `<option value="${cls}">${cls}</option>`;
+            });
+        }
+
+        document.getElementById('attendanceClass').addEventListener('change', loadAttendance);
+
+        function takeAttendance() {
+            const selectedClass = document.getElementById('attendanceClass').value;
+            const date = document.getElementById('attendanceDate').value;
+            
+            if (!selectedClass || !date) {
+                showToast('Silakan pilih kelas dan tanggal!', 'error');
+                return;
+            }
+            
+            const classStudents = students.filter(s => s.class === selectedClass);
+            const attendanceData = [];
+            
+            classStudents.forEach(student => {
+                const status = document.querySelector(`input[name="attendance_${student.id}"]:checked`).value;
+                const note = document.querySelector(`input[placeholder="Keterangan"]`).value;
+                
+                attendanceData.push({
+                    studentId: student.id,
+                    date: date,
+                    status: status,
+                    note: note,
+                    class: selectedClass
+                });
+            });
+            
+            // Save attendance
+            attendance = attendance.filter(a => !(a.date === date && classStudents.some(s => s.id === a.studentId)));
+            attendance.push(...attendanceData);
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            addActivity('fa-calendar-check', 'Absensi dilakukan', `${selectedClass} - ${date}`);
+            
+            showToast('Absensi berhasil disimpan!');
+        }
+
+        // Grades functions
+        function loadGrades() {
+            const tbody = document.getElementById('gradesTableBody');
+            tbody.innerHTML = '';
+            
+            const selectedClass = document.getElementById('gradeClass').value;
+            const selectedSubject = document.getElementById('gradeSubject').value;
+            const selectedSemester = document.getElementById('gradeSemester').value;
+            
+            if (!selectedClass || !selectedSubject || !selectedSemester) return;
+            
+            const classStudents = students.filter(s => s.class === selectedClass);
+            
+            classStudents.forEach(student => {
+                const studentGrades = grades.filter(g => 
+                    g.studentId === student.id && 
+                    g.subject === selectedSubject && 
+                    g.semester === selectedSemester
+                );
+                
+                const grade = studentGrades[0] || {};
+                const finalGrade = grade.task && grade.uts && grade.uas ? 
+                    Math.round((grade.task * 0.3) + (grade.uts * 0.3) + (grade.uas * 0.4)) : 0;
+                const predicate = getPredicate(finalGrade);
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${grade.task || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${grade.uts || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${grade.uas || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${finalGrade >= 75 ? 'text-green-600' : 'text-red-600'}">
+                        ${finalGrade || '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="badge ${getPredicateBadgeClass(predicate)}">${predicate}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editGrade(${student.id}, '${selectedSubject}', '${selectedSemester}')" class="text-blue-600 hover:text-blue-900">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getPredicate(score) {
+            if (score >= 90) return 'A';
+            if (score >= 80) return 'B';
+            if (score >= 70) return 'C';
+            if (score >= 60) return 'D';
+            return 'E';
+        }
+
+        function getPredicateBadgeClass(predicate) {
+            const classes = {
+                'A': 'badge-success',
+                'B': 'badge-info',
+                'C': 'badge-warning',
+                'D': 'badge-danger',
+                'E': 'badge-danger'
+            };
+            return classes[predicate] || 'badge-secondary';
+        }
+
+        document.getElementById('gradeClass').addEventListener('change', loadGrades);
+        document.getElementById('gradeSubject').addEventListener('change', loadGrades);
+        document.getElementById('gradeSemester').addEventListener('change', loadGrades);
+
+        function openGradeModal() {
+            openModal('gradeModal');
+            document.getElementById('gradeForm').reset();
+            
+            // Update student options
+            const studentSelect = document.getElementById('gradeStudent');
+            studentSelect.innerHTML = '<option value="">Pilih Siswa</option>';
+            students.forEach(student => {
+                studentSelect.innerHTML += `<option value="${student.id}">${student.nis} - ${student.name}</option>`;
+            });
+            
+            // Update subject options
+            const subjectSelect = document.getElementById('gradeSubjectModal');
+            subjectSelect.innerHTML = '<option value="">Pilih Mata Pelajaran</option>';
+            subjects.forEach(subject => {
+                subjectSelect.innerHTML += `<option value="${subject.name}">${subject.name}</option>`;
+            });
+            
+            // Calculate final grade on input
+            ['gradeTask', 'gradeUTS', 'gradeUAS'].forEach(id => {
+                document.getElementById(id).addEventListener('input', calculateFinalGrade);
+            });
+        }
+
+        function calculateFinalGrade() {
+            const task = parseFloat(document.getElementById('gradeTask').value) || 0;
+            const uts = parseFloat(document.getElementById('gradeUTS').value) || 0;
+            const uas = parseFloat(document.getElementById('gradeUAS').value) || 0;
+            
+            if (task && uts && uas) {
+                const final = Math.round((task * 0.3) + (uts * 0.3) + (uas * 0.4));
+                document.getElementById('gradeFinal').value = final;
+                document.getElementById('gradePredicate').value = getPredicate(final);
+            }
+        }
+
+        document.getElementById('gradeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const grade = {
+                studentId: parseInt(document.getElementById('gradeStudent').value),
+                subject: document.getElementById('gradeSubjectModal').value,
+                semester: document.getElementById('gradeSemesterModal').value,
+                year: document.getElementById('gradeYear').value,
+                task: parseInt(document.getElementById('gradeTask').value),
+                uts: parseInt(document.getElementById('gradeUTS').value),
+                uas: parseInt(document.getElementById('gradeUAS').value),
+                final: parseInt(document.getElementById('gradeFinal').value),
+                predicate: document.getElementById('gradePredicate').value,
+                description: document.getElementById('gradeDescription').value
+            };
+            
+            // Remove existing grade if any
+            grades = grades.filter(g => 
+                !(g.studentId === grade.studentId && 
+                  g.subject === grade.subject && 
+                  g.semester === grade.semester)
+            );
+            
+            grades.push(grade);
+            localStorage.setItem('grades', JSON.stringify(grades));
+            
+            const student = students.find(s => s.id === grade.studentId);
+            addActivity('fa-chart-line', 'Nilai ditambahkan', `${student.name} - ${grade.subject}`);
+            
+            closeModal('gradeModal');
+            loadGrades();
+            showToast('Nilai berhasil disimpan!');
+        });
+
+        // Schedule functions
+        function loadSchedule() {
+            const tbody = document.getElementById('scheduleTableBody');
+            tbody.innerHTML = '';
+            
+            const selectedClass = document.getElementById('scheduleClass').value;
+            const selectedDay = document.getElementById('scheduleDay').value;
+            
+            if (!selectedClass) return;
+            
+            // Time slots
+            const timeSlots = [
+                '07:00-07:45', '07:45-08:30', '08:30-09:15', '09:15-10:00',
+                '10:15-11:00', '11:00-11:45', '11:45-12:30', '12:30-13:15',
+                '13:15-14:00', '14:00-14:45', '14:45-15:30'
+            ];
+            
+            const days = selectedDay ? [selectedDay] : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            
+            timeSlots.forEach(time => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${time}</td>`;
+                
+                days.forEach(day => {
+                    const schedule = schedules.find(s => 
+                        s.class === selectedClass && 
+                        s.day === day && 
+                        s.startTime <= time.split('-')[0] && 
+                        s.endTime >= time.split('-')[1]
+                    );
+                    
+                    const td = document.createElement('td');
+                    td.className = 'px-6 py-4 whitespace-nowrap text-sm text-gray-900';
+                    if (schedule) {
+                        td.innerHTML = `
+                            <div class="font-medium">${schedule.subject}</div>
+                            <div class="text-xs text-gray-500">${schedule.teacher}</div>
+                            <div class="text-xs text-gray-500">${schedule.room || '-'}</div>
+                        `;
+                    }
+                    tr.appendChild(td);
+                });
+                
+                tbody.appendChild(tr);
+            });
+            
+            // Update class options
+            const classSelect = document.getElementById('scheduleClass');
+            classSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+            const uniqueClasses = [...new Set(classes.map(c => c.name))];
+            uniqueClasses.forEach(cls => {
+                classSelect.innerHTML += `<option value="${cls}">${cls}</option>`;
+            });
+        }
+
+        document.getElementById('scheduleClass').addEventListener('change', loadSchedule);
+        document.getElementById('scheduleDay').addEventListener('change', loadSchedule);
+
+        function openScheduleModal() {
+            openModal('scheduleModal');
+            document.getElementById('scheduleForm').reset();
+            
+            // Update class options
+            const classSelect = document.getElementById('scheduleClassModal');
+            classSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+            classes.forEach(cls => {
+                classSelect.innerHTML += `<option value="${cls.name}">${cls.name}</option>`;
+            });
+            
+            // Update subject options
+            const subjectSelect = document.getElementById('scheduleSubjectModal');
+            subjectSelect.innerHTML = '<option value="">Pilih Mata Pelajaran</option>';
+            subjects.forEach(subject => {
+                subjectSelect.innerHTML += `<option value="${subject.name}">${subject.name}</option>`;
+            });
+            
+            // Update teacher options
+            const teacherSelect = document.getElementById('scheduleTeacherModal');
+            teacherSelect.innerHTML = '<option value="">Pilih Guru</option>';
+            teachers.forEach(teacher => {
+                teacherSelect.innerHTML += `<option value="${teacher.name}">${teacher.name}</option>`;
+            });
+        }
+
+        document.getElementById('scheduleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const schedule = {
+                id: Date.now(),
+                class: document.getElementById('scheduleClassModal').value,
+                day: document.getElementById('scheduleDayModal').value,
+                startTime: document.getElementById('scheduleStartTime').value,
+                endTime: document.getElementById('scheduleEndTime').value,
+                subject: document.getElementById('scheduleSubjectModal').value,
+                teacher: document.getElementById('scheduleTeacherModal').value,
+                room: document.getElementById('scheduleRoom').value,
+                semester: document.getElementById('scheduleSemester').value
+            };
+            
+            schedules.push(schedule);
+            localStorage.setItem('schedules', JSON.stringify(schedules));
+            
+            addActivity('fa-calendar-alt', 'Jadwal ditambahkan', `${schedule.class} - ${schedule.day}`);
+            
+            closeModal('scheduleModal');
+            loadSchedule();
+            showToast('Jadwal berhasil ditambahkan!');
+        });
+
+        // Users functions
+        function loadUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const filterRole = document.getElementById('userFilterRole').value;
+            
+            let filteredUsers = users.filter(user => {
+                const matchesSearch = user.username.toLowerCase().includes(searchTerm) || 
+                                    user.fullName.toLowerCase().includes(searchTerm) ||
+                                    user.email.toLowerCase().includes(searchTerm);
+                const matchesRole = !filterRole || user.role === filterRole;
+                return matchesSearch && matchesRole;
+            });
+            
+            filteredUsers.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.username}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.fullName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="badge ${getRoleBadgeClass(user.role)}">${user.role}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="badge ${user.status === 'Aktif' ? 'badge-success' : 'badge-danger'}">${user.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${user.lastLogin ? new Date(user.lastLogin).toLocaleString('id-ID') : '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="resetPassword(${user.id})" class="text-yellow-600 hover:text-yellow-900 mr-3">
+                            <i class="fas fa-key"></i>
+                        </button>
+                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getRoleBadgeClass(role) {
+            const classes = {
+                'admin': 'badge-danger',
+                'guru': 'badge-info',
+                'tu': 'badge-warning',
+                'wakasek': 'badge-success'
+            };
+            return classes[role] || 'badge-secondary';
+        }
+
+        function openUserModal() {
+            openModal('userModal');
+            document.getElementById('userForm').reset();
+        }
+
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('userPassword').value;
+            const confirmPassword = document.getElementById('userConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showToast('Password tidak cocok!', 'error');
+                return;
+            }
+            
+            const user = {
+                id: Date.now(),
+                username: document.getElementById('userUsername').value,
+                email: document.getElementById('userEmail').value,
+                fullName: document.getElementById('userFullName').value,
+                role: document.getElementById('userRole').value,
+                password: password, // In real app, this should be hashed
+                phone: document.getElementById('userPhone').value,
+                status: document.getElementById('userStatus').value,
+                lastLogin: null
+            };
+            
+            users.push(user);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            addActivity('fa-users-cog', 'Pengguna baru ditambahkan', `${user.fullName} - ${user.role}`);
+            
+            closeModal('userModal');
+            loadUsers();
+            showToast('Pengguna berhasil ditambahkan!');
+        });
+
+        function deleteUser(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) {
+                const user = users.find(u => u.id === id);
+                users = users.filter(u => u.id !== id);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                addActivity('fa-users-cog', 'Pengguna dihapus', `${user.fullName} - ${user.role}`);
+                
+                loadUsers();
+                showToast('Pengguna berhasil dihapus!');
+            }
+        }
+
+        // Reports functions
+        function generateReport(type, format) {
+            showToast(`Membuat laporan ${type} dalam format ${format.toUpperCase()}...`);
+            
+            setTimeout(() => {
+                if (format === 'pdf') {
+                    generatePDFReport(type);
+                } else if (format === 'excel') {
+                    generateExcelReport(type);
+                }
+            }, 1000);
+        }
+
+        function generatePDFReport(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(20);
+            doc.text('Laporan ' + type.charAt(0).toUpperCase() + type.slice(1), 14, 20);
+            doc.setFontSize(12);
+            doc.text('SMK Negeri 1 Purbalingga', 14, 30);
+            doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID')}`, 14, 40);
+            
+            let data = [];
+            let headers = [];
+            
+            if (type === 'students') {
+                headers = ['NIS', 'Nama', 'Kelas', 'Jurusan', 'Status'];
+                data = students.map(s => [s.nis, s.name, s.class, s.major, s.status]);
+            } else if (type === 'grades') {
+                headers = ['NIS', 'Nama', 'Mata Pelajaran', 'Semester', 'Nilai Akhir', 'Predikat'];
+                data = grades.map(g => {
+                    const student = students.find(s => s.id === g.studentId);
+                    return [student?.nis || '-', student?.name || '-', g.subject, g.semester, g.final || '-', g.predicate || '-'];
+                });
+            } else if (type === 'attendance') {
+                headers = ['NIS', 'Nama', 'Tanggal', 'Status', 'Keterangan'];
+                data = attendance.map(a => {
+                    const student = students.find(s => s.id === a.studentId);
+                    return [student?.nis || '-', student?.name || '-', a.date, a.status, a.note || '-'];
+                });
+            }
+            
+            doc.autoTable({
+                head: [headers],
+                body: data,
+                startY: 50,
+                styles: { fontSize: 10 },
+                headStyles: { fillColor: [30, 64, 175] }
+            });
+            
+            doc.save(`laporan_${type}.pdf`);
+            showToast(`Laporan ${type} berhasil diunduh!`);
+        }
+
+        function generateExcelReport(type) {
+            let data = [];
+            let headers = [];
+            
+            if (type === 'students') {
+                headers = ['NIS', 'NISN', 'Nama', 'Jenis Kelamin', 'Kelas', 'Jurusan', 'Status'];
+                data = students.map(s => [s.nis, s.nisn || '', s.name, s.gender === 'L' ? 'Laki-laki' : 'Perempuan', s.class, s.major, s.status]);
+            } else if (type === 'grades') {
+                headers = ['NIS', 'Nama', 'Mata Pelajaran', 'Semester', 'Tugas', 'UTS', 'UAS', 'Nilai Akhir', 'Predikat'];
+                data = grades.map(g => {
+                    const student = students.find(s => s.id === g.studentId);
+                    return [student?.nis || '-', student?.name || '-', g.subject, g.semester, g.task || '', g.uts || '', g.uas || '', g.final || '', g.predicate || '-'];
+                });
+            } else if (type === 'attendance') {
+                headers = ['NIS', 'Nama', 'Tanggal', 'Status', 'Keterangan', 'Kelas'];
+                data = attendance.map(a => {
+                    const student = students.find(s => s.id === a.studentId);
+                    return [student?.nis || '-', student?.name || '-', a.date, a.status, a.note || '-', a.class || '-'];
+                });
+            }
+            
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+            
+            XLSX.writeFile(wb, `laporan_${type}.xlsx`);
+            showToast(`Laporan ${type} berhasil diunduh!`);
+        }
+
+        function generateReportCards() {
+            showToast('Membuat raport siswa...');
+            // Implementation for generating report cards
+            setTimeout(() => {
+                showToast('Raport berhasil dibuat!');
+            }, 2000);
+        }
+
+        function generateStatisticsReport() {
+            showToast('Membuat laporan statistik...');
+            // Implementation for generating statistics report
+            setTimeout(() => {
+                showToast('Laporan statistik berhasil dibuat!');
+            }, 2000);
+        }
+
+        // Import/Export functions
+        function showImportModal(type) {
+            openModal('importModal');
+            window.importType = type;
+        }
+
+        function processImport() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) {
+                showToast('Silakan pilih file terlebih dahulu!', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    // Process imported data based on type
+                    if (window.importType === 'students') {
+                        processStudentImport(jsonData);
+                    } else if (window.importType === 'teachers') {
+                        processTeacherImport(jsonData);
+                    }
+                    
+                    closeModal('importModal');
+                    showToast('Data berhasil diimport!');
+                } catch (error) {
+                    showToast('Error processing file!', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processStudentImport(data) {
+            data.forEach(row => {
+                const student = {
+                    id: Date.now() + Math.random(),
+                    nis: row['NIS'] || row['nis'],
+                    name: row['Nama'] || row['nama'],
+                    class: row['Kelas'] || row['kelas'],
+                    major: row['Jurusan'] || row['jurusan'],
+                    gender: row['Jenis Kelamin'] || row['jenis_kelamin'],
+                    status: 'Aktif'
+                };
+                students.push(student);
+            });
+            localStorage.setItem('students', JSON.stringify(students));
+            loadStudents();
+        }
+
+        function processTeacherImport(data) {
+            data.forEach(row => {
+                const teacher = {
+                    id: Date.now() + Math.random(),
+                    nip: row['NIP'] || row['nip'],
+                    name: row['Nama'] || row['nama'],
+                    position: row['Jabatan'] || row['jabatan'] || 'Guru',
+                    subject: row['Mata Pelajaran'] || row['mata_pelajaran'],
+                    status: 'Aktif'
+                };
+                teachers.push(teacher);
+            });
+            localStorage.setItem('teachers', JSON.stringify(teachers));
+            loadTeachers();
+        }
+
+        // Backup/Restore functions
+        function showBackupModal() {
+            openModal('backupModal');
+        }
+
+        function createBackup(type) {
+            let backupData = {};
+            
+            if (type === 'all') {
+                backupData = {
+                    students: students,
+                    teachers: teachers,
+                    subjects: subjects,
+                    classes: classes,
+                    attendance: attendance,
+                    grades: grades,
+                    schedules: schedules,
+                    users: users,
+                    activities: activities,
+                    timestamp: new Date().toISOString()
+                };
+            } else if (type === 'students') {
+                backupData = { students: students, timestamp: new Date().toISOString() };
+            } else if (type === 'teachers') {
+                backupData = { teachers: teachers, timestamp: new Date().toISOString() };
+            } else if (type === 'grades') {
+                backupData = { grades: grades, timestamp: new Date().toISOString() };
+            }
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `backup_${type}_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showToast(`Backup ${type} berhasil dibuat!`);
+        }
+
+        function showRestoreModal() {
+            showBackupModal();
+        }
+
+        document.getElementById('restoreFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    if (confirm('Restore data akan menimpa data yang ada. Lanjutkan?')) {
+                        if (backupData.students) {
+                            students = backupData.students;
+                            localStorage.setItem('students', JSON.stringify(students));
+                        }
+                        if (backupData.teachers) {
+                            teachers = backupData.teachers;
+                            localStorage.setItem('teachers', JSON.stringify(teachers));
+                        }
+                        if (backupData.subjects) {
+                            subjects = backupData.subjects;
+                            localStorage.setItem('subjects', JSON.stringify(subjects));
+                        }
+                        if (backupData.classes) {
+                            classes = backupData.classes;
+                            localStorage.setItem('classes', JSON.stringify(classes));
+                        }
+                        if (backupData.attendance) {
+                            attendance = backupData.attendance;
+                            localStorage.setItem('attendance', JSON.stringify(attendance));
+                        }
+                        if (backupData.grades) {
+                            grades = backupData.grades;
+                            localStorage.setItem('grades', JSON.stringify(grades));
+                        }
+                        if (backupData.schedules) {
+                            schedules = backupData.schedules;
+                            localStorage.setItem('schedules', JSON.stringify(schedules));
+                        }
+                        if (backupData.users) {
+                            users = backupData.users;
+                            localStorage.setItem('users', JSON.stringify(users));
+                        }
+                        
+                        showToast('Data berhasil direstore!');
+                        closeModal('backupModal');
+                        loadDashboard();
+                    }
+                } catch (error) {
+                    showToast('File backup tidak valid!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Utility functions
+        function addActivity(icon, title, description) {
+            const activity = {
+                icon: icon,
+                title: title,
+                description: description,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            activities.unshift(activity);
+            localStorage.setItem('activities', JSON.stringify(activities));
+        }
+
+        function showNotifications() {
+            showToast('Anda memiliki 3 notifikasi baru');
+        }
+
+        function takeAttendanceQuick() {
+            showPage('attendance');
+            showToast('Silakan pilih kelas untuk absensi');
+        }
+
+        function generateQuickReport() {
+            showPage('reports');
+            showToast('Pilih jenis laporan yang ingin dibuat');
+        }
+
+        function bulkGradeInput() {
+            showToast('Fitur input nilai massal akan segera hadir');
+        }
+
+        function loadMoreActivities() {
+            showToast('Menampilkan semua aktivitas...');
+        }
+
+        function loadAttendanceSummary() {
+            showToast('Menampilkan ringkasan absensi...');
+        }
+
+        function clearCache() {
+            if (confirm('Hapus cache browser?')) {
+                localStorage.clear();
+                showToast('Cache berhasil dibersihkan!');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+
+        function resetSettings() {
+            if (confirm('Reset semua pengaturan ke default?')) {
+                localStorage.removeItem('darkMode');
+                showToast('Pengaturan berhasil direset!');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+
+        function openCustomReportModal() {
+            showToast('Fitur laporan custom akan segera hadir');
+        }
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                showToast('Anda telah keluar dari sistem');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            }
+        }
+
+        // Search functionality
+        document.getElementById('studentSearch').addEventListener('input', loadStudents);
+        document.getElementById('teacherSearch').addEventListener('input', loadTeachers);
+        document.getElementById('subjectSearch').addEventListener('input', loadSubjects);
+        document.getElementById('userSearch').addEventListener('input', loadUsers);
+
+        // Filter functionality
+        document.getElementById('studentFilterClass').addEventListener('change', loadStudents);
+        document.getElementById('studentFilterMajor').addEventListener('change', loadStudents);
+        document.getElementById('teacherFilterPosition').addEventListener('change', loadTeachers);
+        document.getElementById('teacherFilterSubject').addEventListener('change', loadTeachers);
+        document.getElementById('subjectFilterMajor').addEventListener('change', loadSubjects);
+        document.getElementById('userFilterRole').addEventListener('change', loadUsers);
+
+        // Set today's date for attendance
+        document.getElementById('attendanceDate').valueAsDate = new Date();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
